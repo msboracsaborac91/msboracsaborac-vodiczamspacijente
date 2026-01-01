@@ -87,10 +87,11 @@ const Footer = () => {
             <p className="text-sm opacity-60">
               © {new Date().getFullYear()} MS Borac Saborac. Sva prava zadržana.
             </p>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 flex-wrap justify-center">
+              <a href="/politika-privatnosti" className="text-sm opacity-60 hover:opacity-100 hover:text-primary transition-colors">Politika Privatnosti</a>
+              <a href="/uslovi-koriscenja" className="text-sm opacity-60 hover:opacity-100 hover:text-primary transition-colors">Uslovi Korišćenja</a>
               <a href="#o-bolesti" className="text-sm opacity-60 hover:opacity-100">O Bolesti</a>
               <a href="#simptomi" className="text-sm opacity-60 hover:opacity-100">Terapija</a>
-              <a href="#vezbe" className="text-sm opacity-60 hover:opacity-100">Vežbe</a>
             </div>
           </div>
         </div>
