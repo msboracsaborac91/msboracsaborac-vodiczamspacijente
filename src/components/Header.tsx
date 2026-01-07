@@ -1,18 +1,21 @@
 import { useState } from "react";
 import { Menu, X, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/contexts/LanguageContext";
+import LanguageSwitcher from "./LanguageSwitcher";
 import msLogo from "@/assets/ms-logo.jpg";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { t } = useLanguage();
 
   const navLinks = [
-    { href: "#o-bolesti", label: "O Bolesti" },
-    { href: "#statistika", label: "Statistika" },
-    { href: "#simptomi", label: "Simptomi i Terapija" },
-    { href: "#vezbe", label: "Vežbe" },
-    { href: "#studije", label: "Kliničke Studije" },
-    { href: "#kontakt", label: "Kontakt" },
+    { href: "#o-bolesti", label: t("nav.about") },
+    { href: "#statistika", label: t("nav.statistics") },
+    { href: "#simptomi", label: t("nav.symptoms") },
+    { href: "#vezbe", label: t("nav.exercises") },
+    { href: "#studije", label: t("nav.studies") },
+    { href: "#kontakt", label: t("nav.contact") },
   ];
 
   return (
@@ -39,16 +42,19 @@ const Header = () => {
                 {link.label}
               </a>
             ))}
+            <LanguageSwitcher />
           </nav>
 
-          <Button
-            variant="ghost"
-            size="icon"
-            className="lg:hidden"
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-          >
-            {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </Button>
+          <div className="flex items-center gap-2 lg:hidden">
+            <LanguageSwitcher />
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+            >
+              {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </Button>
+          </div>
         </div>
 
         {isMenuOpen && (

@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Cookie } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const CookieConsent = () => {
   const [showConsent, setShowConsent] = useState(false);
+  const { t } = useLanguage();
 
   useEffect(() => {
     const consent = localStorage.getItem("cookie-consent");
@@ -31,20 +33,19 @@ const CookieConsent = () => {
           <div className="flex items-start gap-3">
             <Cookie className="h-5 w-5 text-primary mt-0.5 shrink-0" />
             <p className="text-sm text-muted-foreground">
-              Koristimo kolačiće za analizu saobraćaja i prikazivanje oglasa. Nastavkom korišćenja sajta 
-              prihvatate našu{" "}
+              {t("cookie.text")}{" "}
               <a href="/politika-privatnosti" className="text-primary hover:underline">
-                Politiku privatnosti
+                {t("cookie.privacyPolicy")}
               </a>
               .
             </p>
           </div>
           <div className="flex gap-2 shrink-0">
             <Button variant="outline" size="sm" onClick={declineCookies}>
-              Odbij
+              {t("cookie.decline")}
             </Button>
             <Button size="sm" onClick={acceptCookies}>
-              Prihvati
+              {t("cookie.accept")}
             </Button>
           </div>
         </div>

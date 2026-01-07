@@ -1,7 +1,10 @@
 import { Heart, ExternalLink, Mail, Phone } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 import msLogo from "@/assets/ms-logo.jpg";
 
 const Footer = () => {
+  const { t } = useLanguage();
+
   const usefulLinks = [
     { label: "MS Platforma Srbije", url: "https://msplatforma.org.rs/" },
     { label: "Atlas of MS", url: "https://www.atlasofms.org/" },
@@ -20,22 +23,20 @@ const Footer = () => {
               <div>
                 <span className="text-lg font-bold">MS Borac Saborac</span>
                 <span className="flex items-center text-sm opacity-80">
-                  Za pacijente sa MS <Heart className="h-3 w-3 ml-1 text-primary" />
+                  {t("footer.forPatients")} <Heart className="h-3 w-3 ml-1 text-primary" />
                 </span>
               </div>
             </div>
             <p className="text-sm opacity-80 mb-4">
-              Informativni portal posvećen pacijentima sa multiplom sklerozom u Srbiji. 
-              Pružamo pouzdane informacije o lečenju, vežbama i podršci.
+              {t("footer.description")}
             </p>
             <p className="text-xs opacity-60">
-              <strong>Napomena:</strong> Informacije na ovom sajtu su edukativne prirode i ne zamenjuju 
-              stručni medicinski savet. Uvek se konsultujte sa svojim lekarom.
+              <strong>{t("footer.disclaimer")}</strong> {t("footer.disclaimerText")}
             </p>
           </div>
 
           <div>
-            <h3 className="font-semibold mb-4">Korisni Linkovi</h3>
+            <h3 className="font-semibold mb-4">{t("footer.usefulLinks")}</h3>
             <ul className="space-y-2">
               {usefulLinks.map((link, index) => (
                 <li key={index}>
@@ -54,7 +55,7 @@ const Footer = () => {
           </div>
 
           <div>
-            <h3 className="font-semibold mb-4">Hitni Kontakti</h3>
+            <h3 className="font-semibold mb-4">{t("footer.emergencyContacts")}</h3>
             <div className="space-y-3">
               <div className="text-sm">
                 <p className="font-medium mb-1">MS Platforma Srbije</p>
@@ -65,7 +66,7 @@ const Footer = () => {
                   className="opacity-80 hover:opacity-100 flex items-center gap-2"
                 >
                   <Mail className="h-4 w-4" />
-                  Kontakt forma
+                  {t("footer.contactForm")}
                 </a>
               </div>
               <div className="text-sm">
@@ -85,13 +86,13 @@ const Footer = () => {
         <div className="border-t border-background/20 pt-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <p className="text-sm opacity-60">
-              © {new Date().getFullYear()} MS Borac Saborac. Sva prava zadržana.
+              © {new Date().getFullYear()} MS Borac Saborac. {t("footer.allRightsReserved")}
             </p>
             <div className="flex items-center gap-4 flex-wrap justify-center">
-              <a href="/politika-privatnosti" className="text-sm opacity-60 hover:opacity-100 hover:text-primary transition-colors">Politika Privatnosti</a>
-              <a href="/uslovi-koriscenja" className="text-sm opacity-60 hover:opacity-100 hover:text-primary transition-colors">Uslovi Korišćenja</a>
-              <a href="#o-bolesti" className="text-sm opacity-60 hover:opacity-100">O Bolesti</a>
-              <a href="#simptomi" className="text-sm opacity-60 hover:opacity-100">Terapija</a>
+              <a href="/politika-privatnosti" className="text-sm opacity-60 hover:opacity-100 hover:text-primary transition-colors">{t("footer.privacyPolicy")}</a>
+              <a href="/uslovi-koriscenja" className="text-sm opacity-60 hover:opacity-100 hover:text-primary transition-colors">{t("footer.termsOfService")}</a>
+              <a href="#o-bolesti" className="text-sm opacity-60 hover:opacity-100">{t("footer.aboutDisease")}</a>
+              <a href="#simptomi" className="text-sm opacity-60 hover:opacity-100">{t("footer.therapy")}</a>
             </div>
           </div>
         </div>
