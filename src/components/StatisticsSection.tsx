@@ -1,27 +1,30 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Users, TrendingUp, Baby, UserCheck } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const StatisticsSection = () => {
+  const { t } = useLanguage();
+
   const msTypes = [
     {
-      type: "Relapsno-Remitentna MS (RRMS)",
+      type: t("stats.rrms"),
       percentage: "87%",
       patients: "~10.416",
-      description: "Najčešći oblik MS sa jasno definisanim atacima praćenim periodima oporavka",
+      description: t("stats.rrmsDesc"),
       color: "bg-primary",
     },
     {
-      type: "Primarno Progresivna MS (PPMS)",
+      type: t("stats.ppms"),
       percentage: "~10%",
       patients: "~1.197",
-      description: "Postepeno pogoršanje neuroloških funkcija od početka bolesti",
+      description: t("stats.ppmsDesc"),
       color: "bg-info",
     },
     {
-      type: "Sekundarno Progresivna MS (SPMS)",
+      type: t("stats.spms"),
       percentage: "~3%",
       patients: "~359",
-      description: "Razvija se kod pacijenata koji su prethodno imali RRMS",
+      description: t("stats.spmsDesc"),
       color: "bg-warning",
     },
   ];
@@ -30,26 +33,26 @@ const StatisticsSection = () => {
     {
       icon: Users,
       value: "11.972",
-      label: "Ukupno pacijenata",
-      subtext: "1 od 600 osoba u Srbiji",
+      label: t("stats.total"),
+      subtext: t("stats.totalSubtext"),
     },
     {
       icon: UserCheck,
       value: "67%",
-      label: "Žena",
-      subtext: "MS češće pogađa žene",
+      label: t("stats.women"),
+      subtext: t("stats.womenSubtext"),
     },
     {
       icon: TrendingUp,
       value: "30",
-      label: "Prosečna starost dijagnoze",
-      subtext: "godina",
+      label: t("stats.avgAge"),
+      subtext: t("stats.avgAgeSubtext"),
     },
     {
       icon: Baby,
       value: "143",
-      label: "Dece sa MS",
-      subtext: "Mlađih od 18 godina",
+      label: t("stats.children"),
+      subtext: t("stats.childrenSubtext"),
     },
   ];
 
@@ -58,10 +61,10 @@ const StatisticsSection = () => {
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-            Statistika MS u Srbiji
+            {t("stats.title")}
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Podaci preuzeti iz Atlas of MS - najsveobuhvatnije svetske studije epidemiologije multiple skleroze
+            {t("stats.description")}
           </p>
         </div>
 
@@ -82,7 +85,7 @@ const StatisticsSection = () => {
 
         <div className="mb-8">
           <h3 className="text-2xl font-bold text-foreground mb-6 text-center">
-            Tipovi Multiple Skleroze u Srbiji
+            {t("stats.typesTitle")}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {msTypes.map((type, index) => (
@@ -94,7 +97,7 @@ const StatisticsSection = () => {
                 <CardContent>
                   <div className="flex items-baseline gap-2 mb-3">
                     <span className="text-3xl font-bold text-primary">{type.percentage}</span>
-                    <span className="text-muted-foreground">({type.patients} pacijenata)</span>
+                    <span className="text-muted-foreground">({type.patients} {t("stats.patients")})</span>
                   </div>
                   <p className="text-sm text-muted-foreground">{type.description}</p>
                 </CardContent>
@@ -106,9 +109,7 @@ const StatisticsSection = () => {
         <Card className="bg-secondary/50 border-primary/20">
           <CardContent className="pt-6">
             <p className="text-sm text-muted-foreground text-center">
-              <strong>Izvor:</strong> Atlas of MS, Multiple Sclerosis International Federation (MSIF), 2020-2023. 
-              U Srbiji postoji 20 neurologa specijalizovanih za MS i 20 medicinskih sestara specijalizovanih za MS, 
-              što znači da 1 specijalista pokriva oko 599 pacijenata.
+              <strong>{t("stats.source")}</strong> {t("stats.sourceText")}
             </p>
           </CardContent>
         </Card>

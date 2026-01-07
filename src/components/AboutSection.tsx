@@ -1,27 +1,30 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Brain, Zap, Shield, HelpCircle } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const AboutSection = () => {
+  const { t } = useLanguage();
+
   const facts = [
     {
       icon: Brain,
-      title: "Šta je Multipla Skleroza?",
-      description: "MS je hronična autoimuna bolest centralnog nervnog sistema. Imuni sistem napada mijelinski omotač koji štiti nervna vlakna, što dovodi do problema u komunikaciji između mozga i ostatka tela.",
+      title: t("about.what.title"),
+      description: t("about.what.description"),
     },
     {
       icon: Zap,
-      title: "Kako Utiče na Telo?",
-      description: "Oštećenje mijelina uzrokuje različite simptome: probleme sa vidom, slabost mišića, poteškoće sa ravnotežom, umor, utrnulost i kognitivne probleme. Simptomi variraju od osobe do osobe.",
+      title: t("about.how.title"),
+      description: t("about.how.description"),
     },
     {
       icon: Shield,
-      title: "Može li se Lečiti?",
-      description: "Iako trenutno ne postoji lek za MS, dostupni su lekovi koji modifikuju tok bolesti (DMT) i mogu značajno usporiti progresiju. Rana dijagnoza i lečenje su ključni za najbolje ishode.",
+      title: t("about.treatment.title"),
+      description: t("about.treatment.description"),
     },
     {
       icon: HelpCircle,
-      title: "Ko Oboleva od MS?",
-      description: "MS najčešće pogađa mlade odrasle osobe između 20 i 40 godina, a žene obolevaju 2-3 puta češće od muškaraca. Genetika i faktori okoline igraju ulogu u razvoju bolesti.",
+      title: t("about.who.title"),
+      description: t("about.who.description"),
     },
   ];
 
@@ -30,11 +33,10 @@ const AboutSection = () => {
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-            Razumevanje Multiple Skleroze
+            {t("about.title")}
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Osnovno znanje o bolesti pomaže pacijentima i njihovim porodicama da bolje 
-            razumeju stanje i aktivno učestvuju u lečenju.
+            {t("about.description")}
           </p>
         </div>
 
