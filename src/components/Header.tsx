@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Menu, X, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 import msLogo from "@/assets/ms-logo.jpg";
 
 const Header = () => {
@@ -41,9 +42,11 @@ const Header = () => {
                 {link.label}
               </a>
             ))}
+            <LanguageSwitcher />
           </nav>
 
           <div className="flex items-center gap-2 lg:hidden">
+            <LanguageSwitcher />
             <Button
               variant="ghost"
               size="icon"
