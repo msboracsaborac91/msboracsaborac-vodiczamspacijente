@@ -1,252 +1,281 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Pill, Leaf, AlertCircle } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface Treatment {
-  name: string;
+  nameKey: string;
   type: "lek" | "prirodni";
-  description: string;
+  descKey: string;
 }
 
 interface Symptom {
-  name: string;
-  description: string;
+  id: string;
+  nameKey: string;
+  descKey: string;
   medications: Treatment[];
   naturalRemedies: Treatment[];
 }
 
 const symptomsData: Symptom[] = [
   {
-    name: "Umor (Fatigue)",
-    description: "Jedan od najčešćih simptoma MS koji pogađa do 80% pacijenata",
+    id: "fatigue",
+    nameKey: "symptom.fatigue.name",
+    descKey: "symptom.fatigue.desc",
     medications: [
-      { name: "Amantadin", type: "lek", description: "Antivirusni lek koji pomaže kod umora" },
-      { name: "Modafinil", type: "lek", description: "Stimulans za budnost" },
-      { name: "Metilfenidat", type: "lek", description: "Psihostimulans" },
+      { nameKey: "Amantadin", type: "lek", descKey: "symptom.fatigue.med.amantadine" },
+      { nameKey: "Modafinil", type: "lek", descKey: "symptom.fatigue.med.modafinil" },
+      { nameKey: "Metilfenidat", type: "lek", descKey: "symptom.fatigue.med.methylphenidate" },
     ],
     naturalRemedies: [
-      { name: "Ginseng", type: "prirodni", description: "Povećava energiju i smanjuje umor" },
-      { name: "Koenzim Q10", type: "prirodni", description: "Poboljšava ćelijsku energiju" },
-      { name: "Vitamin D", type: "prirodni", description: "Reguliše imuni sistem i energiju" },
-      { name: "Omega-3 masne kiseline", type: "prirodni", description: "Smanjuje upalu i poboljšava energiju" },
-      { name: "Aerobne vežbe", type: "prirodni", description: "Redovna fizička aktivnost" },
+      { nameKey: "Ginseng", type: "prirodni", descKey: "symptom.fatigue.nat.ginseng" },
+      { nameKey: "Koenzim Q10", type: "prirodni", descKey: "symptom.fatigue.nat.coq10" },
+      { nameKey: "Vitamin D", type: "prirodni", descKey: "symptom.fatigue.nat.vitamind" },
+      { nameKey: "Omega-3", type: "prirodni", descKey: "symptom.fatigue.nat.omega3" },
+      { nameKey: "exercise.1.aerobic.name", type: "prirodni", descKey: "symptom.fatigue.nat.aerobic" },
     ],
   },
   {
-    name: "Spasticitet",
-    description: "Ukočenost i grčevi mišića koji otežavaju kretanje",
+    id: "spasticity",
+    nameKey: "symptom.spasticity.name",
+    descKey: "symptom.spasticity.desc",
     medications: [
-      { name: "Baklofen", type: "lek", description: "Mišićni relaksant" },
-      { name: "Tizanidin", type: "lek", description: "Centralni mišićni relaksant" },
-      { name: "Botulinum toksin", type: "lek", description: "Injekcije za lokalizirani spasticitet" },
-      { name: "Gabapentin", type: "lek", description: "Antikonvulziv sa efektom na mišiće" },
-      { name: "Diazepam", type: "lek", description: "Benzodijazepin za akutne spazme" },
+      { nameKey: "Baklofen", type: "lek", descKey: "symptom.spasticity.med.baclofen" },
+      { nameKey: "Tizanidin", type: "lek", descKey: "symptom.spasticity.med.tizanidine" },
+      { nameKey: "Botulinum toksin", type: "lek", descKey: "symptom.spasticity.med.botox" },
+      { nameKey: "Gabapentin", type: "lek", descKey: "symptom.spasticity.med.gabapentin" },
+      { nameKey: "Diazepam", type: "lek", descKey: "symptom.spasticity.med.diazepam" },
     ],
     naturalRemedies: [
-      { name: "Istezanje i joga", type: "prirodni", description: "Svakodnevno rastezanje mišića" },
-      { name: "Magnezijum", type: "prirodni", description: "Mineral za opuštanje mišića" },
-      { name: "Akupunktura", type: "prirodni", description: "Tradicionalna kineska medicina" },
-      { name: "Hidroterapija", type: "prirodni", description: "Vežbe u toploj vodi" },
-      { name: "Masaža", type: "prirodni", description: "Terapeutska masaža za opuštanje" },
+      { nameKey: "exercise.1.yoga.name", type: "prirodni", descKey: "symptom.spasticity.nat.stretching" },
+      { nameKey: "Magnezijum", type: "prirodni", descKey: "symptom.spasticity.nat.magnesium" },
+      { nameKey: "symptom.spasticity.nat.acupuncture", type: "prirodni", descKey: "symptom.spasticity.nat.acupuncture" },
+      { nameKey: "exercise.3.aquatic.name", type: "prirodni", descKey: "symptom.spasticity.nat.hydrotherapy" },
+      { nameKey: "symptom.spasticity.nat.massage", type: "prirodni", descKey: "symptom.spasticity.nat.massage" },
     ],
   },
   {
-    name: "Bol i Senzorni Poremećaji",
-    description: "Bolovi, utrnulost, peckanje i abnormalne senzacije",
+    id: "pain",
+    nameKey: "symptom.pain.name",
+    descKey: "symptom.pain.desc",
     medications: [
-      { name: "Gabapentin", type: "lek", description: "Za neuropatski bol" },
-      { name: "Pregabalin", type: "lek", description: "Antikonvulziv za bol" },
-      { name: "Duloksetin", type: "lek", description: "Antidepresiv sa analgetskim efektom" },
-      { name: "Amitriptilin", type: "lek", description: "Triciklični antidepresiv za bol" },
-      { name: "Karbamazepin", type: "lek", description: "Za trigeminalni bol" },
+      { nameKey: "Gabapentin", type: "lek", descKey: "symptom.pain.med.gabapentin" },
+      { nameKey: "Pregabalin", type: "lek", descKey: "symptom.pain.med.pregabalin" },
+      { nameKey: "Duloksetin", type: "lek", descKey: "symptom.pain.med.duloxetine" },
+      { nameKey: "Amitriptilin", type: "lek", descKey: "symptom.pain.med.amitriptyline" },
+      { nameKey: "Karbamazepin", type: "lek", descKey: "symptom.pain.med.carbamazepine" },
     ],
     naturalRemedies: [
-      { name: "Alfa-lipoinska kiselina", type: "prirodni", description: "Antioksidant za nerve" },
-      { name: "Kurkumin", type: "prirodni", description: "Prirodni antiinflamatorni agens" },
-      { name: "CBD ulje", type: "prirodni", description: "Kanabidiol za bol" },
-      { name: "TENS terapija", type: "prirodni", description: "Električna stimulacija" },
-      { name: "Meditacija", type: "prirodni", description: "Mindfulness za kontrolu bola" },
+      { nameKey: "Alpha-lipoic acid", type: "prirodni", descKey: "symptom.pain.nat.ala" },
+      { nameKey: "Curcumin", type: "prirodni", descKey: "symptom.pain.nat.curcumin" },
+      { nameKey: "CBD", type: "prirodni", descKey: "symptom.pain.nat.cbd" },
+      { nameKey: "TENS", type: "prirodni", descKey: "symptom.pain.nat.tens" },
+      { nameKey: "symptom.pain.nat.meditation", type: "prirodni", descKey: "symptom.pain.nat.meditation" },
     ],
   },
   {
-    name: "Problemi sa Mokrenjem",
-    description: "Učestalo mokrenje, inkontinencija ili zadržavanje urina",
+    id: "bladder",
+    nameKey: "symptom.bladder.name",
+    descKey: "symptom.bladder.desc",
     medications: [
-      { name: "Oksibutinin", type: "lek", description: "Antiholinergik za hiperaktivnu bešiku" },
-      { name: "Tolterodin", type: "lek", description: "Za učestalo mokrenje" },
-      { name: "Mirabegron", type: "lek", description: "Beta-3 agonist za bešiku" },
-      { name: "Desmopressin", type: "lek", description: "Za noćno mokrenje" },
+      { nameKey: "Oksibutinin", type: "lek", descKey: "symptom.bladder.med.oxybutynin" },
+      { nameKey: "Tolterodin", type: "lek", descKey: "symptom.bladder.med.tolterodine" },
+      { nameKey: "Mirabegron", type: "lek", descKey: "symptom.bladder.med.mirabegron" },
+      { nameKey: "Desmopressin", type: "lek", descKey: "symptom.bladder.med.desmopressin" },
     ],
     naturalRemedies: [
-      { name: "Vežbe za karlično dno", type: "prirodni", description: "Kegelove vežbe" },
-      { name: "Brusnica", type: "prirodni", description: "Prevencija infekcija" },
-      { name: "Trening bešike", type: "prirodni", description: "Odloženo mokrenje" },
-      { name: "Ograničenje kofeina", type: "prirodni", description: "Izbegavanje iritansa" },
+      { nameKey: "symptom.bladder.nat.pelvic", type: "prirodni", descKey: "symptom.bladder.nat.pelvic" },
+      { nameKey: "Cranberry", type: "prirodni", descKey: "symptom.bladder.nat.cranberry" },
+      { nameKey: "symptom.bladder.nat.training", type: "prirodni", descKey: "symptom.bladder.nat.training" },
+      { nameKey: "symptom.bladder.nat.caffeine", type: "prirodni", descKey: "symptom.bladder.nat.caffeine" },
     ],
   },
   {
-    name: "Problemi sa Vidom",
-    description: "Optički neuritis, dvoslike, zamagljen vid",
+    id: "vision",
+    nameKey: "symptom.vision.name",
+    descKey: "symptom.vision.desc",
     medications: [
-      { name: "Kortikosteroidi IV", type: "lek", description: "Metilprednizolon za akutni neuritis" },
-      { name: "Fampridin", type: "lek", description: "Poboljšava provodljivost nerava" },
+      { nameKey: "Kortikosteroidi IV", type: "lek", descKey: "symptom.vision.med.corticosteroids" },
+      { nameKey: "Fampridin", type: "lek", descKey: "symptom.vision.med.fampridine" },
     ],
     naturalRemedies: [
-      { name: "Lutein i zeaksantin", type: "prirodni", description: "Karotenoidi za zdravlje očiju" },
-      { name: "Bilberry (borovnica)", type: "prirodni", description: "Antioksidant za vid" },
-      { name: "Omega-3", type: "prirodni", description: "Za zdravlje mrežnjače" },
-      { name: "Odmor očiju", type: "prirodni", description: "Pravilo 20-20-20" },
+      { nameKey: "Lutein & Zeaxanthin", type: "prirodni", descKey: "symptom.vision.nat.lutein" },
+      { nameKey: "Bilberry", type: "prirodni", descKey: "symptom.vision.nat.bilberry" },
+      { nameKey: "Omega-3", type: "prirodni", descKey: "symptom.vision.nat.omega3" },
+      { nameKey: "symptom.vision.nat.eyerest", type: "prirodni", descKey: "symptom.vision.nat.eyerest" },
     ],
   },
   {
-    name: "Kognitivni Problemi",
-    description: "Problemi sa pamćenjem, koncentracijom i procesiranjem informacija",
+    id: "cognitive",
+    nameKey: "symptom.cognitive.name",
+    descKey: "symptom.cognitive.desc",
     medications: [
-      { name: "Donepezil", type: "lek", description: "Inhibitor holinesteraze" },
-      { name: "Memantine", type: "lek", description: "NMDA antagonist" },
+      { nameKey: "Donepezil", type: "lek", descKey: "symptom.cognitive.med.donepezil" },
+      { nameKey: "Memantine", type: "lek", descKey: "symptom.cognitive.med.memantine" },
     ],
     naturalRemedies: [
-      { name: "Ginkgo biloba", type: "prirodni", description: "Poboljšava cirkulaciju u mozgu" },
-      { name: "Bacopa monnieri", type: "prirodni", description: "Ayurvedska biljka za memoriju" },
-      { name: "Omega-3 DHA", type: "prirodni", description: "Za zdravlje mozga" },
-      { name: "Kognitivna rehabilitacija", type: "prirodni", description: "Vežbe za mozak" },
-      { name: "Mentalne igre", type: "prirodni", description: "Sudoku, ukrštenice, puzzle" },
+      { nameKey: "Ginkgo biloba", type: "prirodni", descKey: "symptom.cognitive.nat.ginkgo" },
+      { nameKey: "Bacopa monnieri", type: "prirodni", descKey: "symptom.cognitive.nat.bacopa" },
+      { nameKey: "Omega-3 DHA", type: "prirodni", descKey: "symptom.cognitive.nat.omega3dha" },
+      { nameKey: "symptom.cognitive.nat.rehab", type: "prirodni", descKey: "symptom.cognitive.nat.rehab" },
+      { nameKey: "symptom.cognitive.nat.games", type: "prirodni", descKey: "symptom.cognitive.nat.games" },
     ],
   },
   {
-    name: "Depresija i Anksioznost",
-    description: "Promene raspoloženja česte kod pacijenata sa MS",
+    id: "depression",
+    nameKey: "symptom.depression.name",
+    descKey: "symptom.depression.desc",
     medications: [
-      { name: "Sertralin", type: "lek", description: "SSRI antidepresiv" },
-      { name: "Escitalopram", type: "lek", description: "SSRI za anksioznost i depresiju" },
-      { name: "Venlafaksin", type: "lek", description: "SNRI antidepresiv" },
-      { name: "Bupropion", type: "lek", description: "Atipični antidepresiv" },
+      { nameKey: "Sertralin", type: "lek", descKey: "symptom.depression.med.sertraline" },
+      { nameKey: "Escitalopram", type: "lek", descKey: "symptom.depression.med.escitalopram" },
+      { nameKey: "Venlafaksin", type: "lek", descKey: "symptom.depression.med.venlafaxine" },
+      { nameKey: "Bupropion", type: "lek", descKey: "symptom.depression.med.bupropion" },
     ],
     naturalRemedies: [
-      { name: "Kantarion", type: "prirodni", description: "Za blagu do umerenu depresiju" },
-      { name: "SAMe", type: "prirodni", description: "S-adenozilmetionin" },
-      { name: "Psihoterapija", type: "prirodni", description: "Kognitivno-bihejvioralna terapija" },
-      { name: "Socijalna podrška", type: "prirodni", description: "Grupe za podršku" },
-      { name: "Redovna fizička aktivnost", type: "prirodni", description: "Endorfini" },
+      { nameKey: "St. John's Wort", type: "prirodni", descKey: "symptom.depression.nat.stjohnswort" },
+      { nameKey: "SAMe", type: "prirodni", descKey: "symptom.depression.nat.same" },
+      { nameKey: "CBT", type: "prirodni", descKey: "symptom.depression.nat.therapy" },
+      { nameKey: "symptom.depression.nat.support", type: "prirodni", descKey: "symptom.depression.nat.support" },
+      { nameKey: "symptom.depression.nat.exercise", type: "prirodni", descKey: "symptom.depression.nat.exercise" },
     ],
   },
   {
-    name: "Tremor i Problemi sa Koordinacijom",
-    description: "Drhtanje, ataksija i problemi sa ravnotežom",
+    id: "tremor",
+    nameKey: "symptom.tremor.name",
+    descKey: "symptom.tremor.desc",
     medications: [
-      { name: "Propranolol", type: "lek", description: "Beta blokator za tremor" },
-      { name: "Klonazepam", type: "lek", description: "Za cerebelarni tremor" },
-      { name: "Ondansetron", type: "lek", description: "Za tremor kod MS" },
-      { name: "Izoniazid", type: "lek", description: "U malim dozama za tremor" },
+      { nameKey: "Propranolol", type: "lek", descKey: "symptom.tremor.med.propranolol" },
+      { nameKey: "Klonazepam", type: "lek", descKey: "symptom.tremor.med.clonazepam" },
+      { nameKey: "Ondansetron", type: "lek", descKey: "symptom.tremor.med.ondansetron" },
+      { nameKey: "Izoniazid", type: "lek", descKey: "symptom.tremor.med.isoniazid" },
     ],
     naturalRemedies: [
-      { name: "Vežbe za ravnotežu", type: "prirodni", description: "Vestibularna rehabilitacija" },
-      { name: "Tai Chi", type: "prirodni", description: "Poboljšava ravnotežu i koordinaciju" },
-      { name: "Proprioceptivne vežbe", type: "prirodni", description: "Senzorna integracija" },
-      { name: "Terapija okupacijom", type: "prirodni", description: "Adaptivne tehnike" },
+      { nameKey: "symptom.tremor.nat.balance", type: "prirodni", descKey: "symptom.tremor.nat.balance" },
+      { nameKey: "Tai Chi", type: "prirodni", descKey: "symptom.tremor.nat.taichi" },
+      { nameKey: "symptom.tremor.nat.proprioceptive", type: "prirodni", descKey: "symptom.tremor.nat.proprioceptive" },
+      { nameKey: "symptom.tremor.nat.occupational", type: "prirodni", descKey: "symptom.tremor.nat.occupational" },
     ],
   },
   {
-    name: "Problemi sa Govorom i Gutanjem",
-    description: "Dizartrija i disfagija",
+    id: "speech",
+    nameKey: "symptom.speech.name",
+    descKey: "symptom.speech.desc",
     medications: [
-      { name: "Baklofen", type: "lek", description: "Za spasticitet mišića grla" },
+      { nameKey: "Baklofen", type: "lek", descKey: "symptom.speech.med.baclofen" },
     ],
     naturalRemedies: [
-      { name: "Logopedska terapija", type: "prirodni", description: "Vežbe za govor" },
-      { name: "Vežbe za gutanje", type: "prirodni", description: "Jačanje mišića" },
-      { name: "Modifikacija ishrane", type: "prirodni", description: "Promenjene teksture hrane" },
-      { name: "Vežbe za lice", type: "prirodni", description: "Jačanje orofacijalnih mišića" },
+      { nameKey: "symptom.speech.nat.speechtherapy", type: "prirodni", descKey: "symptom.speech.nat.speechtherapy" },
+      { nameKey: "symptom.speech.nat.swallowing", type: "prirodni", descKey: "symptom.speech.nat.swallowing" },
+      { nameKey: "symptom.speech.nat.diet", type: "prirodni", descKey: "symptom.speech.nat.diet" },
+      { nameKey: "symptom.speech.nat.facial", type: "prirodni", descKey: "symptom.speech.nat.facial" },
     ],
   },
   {
-    name: "Seksualna Disfunkcija",
-    description: "Erektilna disfunkcija, smanjen libido, problemi sa orgazmom",
+    id: "sexual",
+    nameKey: "symptom.sexual.name",
+    descKey: "symptom.sexual.desc",
     medications: [
-      { name: "Sildenafil (Viagra)", type: "lek", description: "Za erektilnu disfunkciju" },
-      { name: "Tadalafil (Cialis)", type: "lek", description: "Za erektilnu disfunkciju" },
-      { name: "Alprostadil", type: "lek", description: "Injekcije ili supozitorije" },
+      { nameKey: "Sildenafil (Viagra)", type: "lek", descKey: "symptom.sexual.med.sildenafil" },
+      { nameKey: "Tadalafil (Cialis)", type: "lek", descKey: "symptom.sexual.med.tadalafil" },
+      { nameKey: "Alprostadil", type: "lek", descKey: "symptom.sexual.med.alprostadil" },
     ],
     naturalRemedies: [
-      { name: "Maca koren", type: "prirodni", description: "Adaptogen za libido" },
-      { name: "L-arginin", type: "prirodni", description: "Aminokiselina za cirkulaciju" },
-      { name: "Savetovanje parova", type: "prirodni", description: "Psihoseksualna terapija" },
-      { name: "Vežbe za karlično dno", type: "prirodni", description: "Kegelove vežbe" },
+      { nameKey: "Maca", type: "prirodni", descKey: "symptom.sexual.nat.maca" },
+      { nameKey: "L-arginin", type: "prirodni", descKey: "symptom.sexual.nat.larginine" },
+      { nameKey: "symptom.sexual.nat.counseling", type: "prirodni", descKey: "symptom.sexual.nat.counseling" },
+      { nameKey: "symptom.sexual.nat.pelvic", type: "prirodni", descKey: "symptom.sexual.nat.pelvic" },
     ],
   },
 ];
 
-const dmtMedications = [
+interface DmtDrug {
+  name: string;
+  available: boolean;
+  descKey: string;
+}
+
+interface DmtCategory {
+  categoryKey: string;
+  drugs: DmtDrug[];
+}
+
+const dmtMedications: DmtCategory[] = [
   {
-    category: "Visoka Efikasnost",
+    categoryKey: "symptoms.highEfficacy",
     drugs: [
-      { name: "Alemtuzumab (Lemtrada)", available: true, description: "Monoklonsko antitelo, IV infuzija" },
-      { name: "Natalizumab (Tysabri)", available: true, description: "Monoklonsko antitelo, IV infuzija mesečno" },
-      { name: "Ocrelizumab (Ocrevus)", available: true, description: "Anti-CD20 antitelo, IV na 6 meseci" },
-      { name: "Ofatumumab (Kesimpta)", available: false, description: "Supkutane injekcije mesečno" },
+      { name: "Alemtuzumab (Lemtrada)", available: true, descKey: "dmt.alemtuzumab" },
+      { name: "Natalizumab (Tysabri)", available: true, descKey: "dmt.natalizumab" },
+      { name: "Ocrelizumab (Ocrevus)", available: true, descKey: "dmt.ocrelizumab" },
+      { name: "Ofatumumab (Kesimpta)", available: false, descKey: "dmt.ofatumumab" },
     ],
   },
   {
-    category: "Dobra Efikasnost",
+    categoryKey: "symptoms.goodEfficacy",
     drugs: [
-      { name: "Kladribin (Mavenclad)", available: true, description: "Oralne tablete, 2 kursa godišnje" },
-      { name: "Dimetilfumarat (Tecfidera)", available: true, description: "Oralne tablete dva puta dnevno" },
-      { name: "Fingolimod (Gilenya)", available: true, description: "Oralna kapsula jednom dnevno" },
-      { name: "Siponimod (Mayzent)", available: true, description: "Oralne tablete za SPMS" },
-      { name: "Ozanimod (Zeposia)", available: false, description: "Oralna kapsula jednom dnevno" },
+      { name: "Kladribin (Mavenclad)", available: true, descKey: "dmt.cladribine" },
+      { name: "Dimetilfumarat (Tecfidera)", available: true, descKey: "dmt.dimethylfumarate" },
+      { name: "Fingolimod (Gilenya)", available: true, descKey: "dmt.fingolimod" },
+      { name: "Siponimod (Mayzent)", available: true, descKey: "dmt.siponimod" },
+      { name: "Ozanimod (Zeposia)", available: false, descKey: "dmt.ozanimod" },
     ],
   },
   {
-    category: "Umerena Efikasnost",
+    categoryKey: "symptoms.moderateEfficacy",
     drugs: [
-      { name: "Glatiramer acetat (Copaxone)", available: true, description: "Supkutane injekcije" },
-      { name: "Interferon-beta 1a (Avonex, Rebif)", available: true, description: "IM ili SC injekcije" },
-      { name: "Interferon-beta 1b (Betaferon)", available: true, description: "SC injekcije svaki drugi dan" },
-      { name: "Teriflunomid (Aubagio)", available: true, description: "Oralna tableta jednom dnevno" },
+      { name: "Glatiramer acetat (Copaxone)", available: true, descKey: "dmt.glatiramer" },
+      { name: "Interferon-beta 1a (Avonex, Rebif)", available: true, descKey: "dmt.interferon1a" },
+      { name: "Interferon-beta 1b (Betaferon)", available: true, descKey: "dmt.interferon1b" },
+      { name: "Teriflunomid (Aubagio)", available: true, descKey: "dmt.teriflunomide" },
     ],
   },
 ];
 
 const SymptomsSection = () => {
-  const [selectedSymptom, setSelectedSymptom] = useState<Symptom>(symptomsData[0]);
+  const { t } = useLanguage();
+  const [selectedSymptomId, setSelectedSymptomId] = useState<string>(symptomsData[0].id);
+  
+  const selectedSymptom = useMemo(() => 
+    symptomsData.find(s => s.id === selectedSymptomId) || symptomsData[0],
+    [selectedSymptomId]
+  );
 
   return (
     <section id="simptomi" className="py-20 bg-background">
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-            Simptomi i Terapija
+            {t("symptoms.title")}
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Kompletan vodič kroz simptome MS sa dostupnim lekovima i prirodnim lekovima
+            {t("symptoms.description")}
           </p>
         </div>
 
         <Tabs defaultValue="simptomi" className="w-full">
           <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-8">
-            <TabsTrigger value="simptomi">Simptomi</TabsTrigger>
-            <TabsTrigger value="dmt">DMT Lekovi</TabsTrigger>
+            <TabsTrigger value="simptomi">{t("symptoms.tab.symptoms")}</TabsTrigger>
+            <TabsTrigger value="dmt">{t("symptoms.tab.dmt")}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="simptomi">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <Card className="lg:col-span-1">
                 <CardHeader>
-                  <CardTitle className="text-lg">Izaberite Simptom</CardTitle>
+                  <CardTitle className="text-lg">{t("symptoms.selectSymptom")}</CardTitle>
                 </CardHeader>
                 <CardContent className="p-0">
                   <div className="max-h-[500px] overflow-y-auto">
-                    {symptomsData.map((symptom, index) => (
+                    {symptomsData.map((symptom) => (
                       <button
-                        key={index}
-                        onClick={() => setSelectedSymptom(symptom)}
+                        key={symptom.id}
+                        onClick={() => setSelectedSymptomId(symptom.id)}
                         className={`w-full text-left px-4 py-3 border-b border-border hover:bg-accent transition-colors ${
-                          selectedSymptom.name === symptom.name ? "bg-accent" : ""
+                          selectedSymptomId === symptom.id ? "bg-accent" : ""
                         }`}
                       >
-                        <span className="font-medium text-foreground">{symptom.name}</span>
+                        <span className="font-medium text-foreground">{t(symptom.nameKey)}</span>
                       </button>
                     ))}
                   </div>
@@ -256,22 +285,22 @@ const SymptomsSection = () => {
               <Card className="lg:col-span-2">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    {selectedSymptom.name}
+                    {t(selectedSymptom.nameKey)}
                   </CardTitle>
-                  <p className="text-sm text-muted-foreground">{selectedSymptom.description}</p>
+                  <p className="text-sm text-muted-foreground">{t(selectedSymptom.descKey)}</p>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-6">
                     <div>
                       <h4 className="flex items-center gap-2 font-semibold text-foreground mb-3">
                         <Pill className="h-4 w-4 text-primary" />
-                        Lekovi
+                        {t("symptoms.medications")}
                       </h4>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         {selectedSymptom.medications.map((med, index) => (
                           <div key={index} className="bg-secondary/50 rounded-lg p-3">
-                            <div className="font-medium text-foreground text-sm">{med.name}</div>
-                            <div className="text-xs text-muted-foreground">{med.description}</div>
+                            <div className="font-medium text-foreground text-sm">{med.nameKey}</div>
+                            <div className="text-xs text-muted-foreground">{t(med.descKey)}</div>
                           </div>
                         ))}
                       </div>
@@ -280,13 +309,17 @@ const SymptomsSection = () => {
                     <div>
                       <h4 className="flex items-center gap-2 font-semibold text-foreground mb-3">
                         <Leaf className="h-4 w-4 text-success" />
-                        Prirodni Lekovi i Pristupi
+                        {t("symptoms.naturalRemedies")}
                       </h4>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         {selectedSymptom.naturalRemedies.map((remedy, index) => (
                           <div key={index} className="bg-accent/50 rounded-lg p-3">
-                            <div className="font-medium text-foreground text-sm">{remedy.name}</div>
-                            <div className="text-xs text-muted-foreground">{remedy.description}</div>
+                            <div className="font-medium text-foreground text-sm">
+                              {remedy.nameKey.startsWith("symptom.") || remedy.nameKey.startsWith("exercise.") 
+                                ? t(remedy.nameKey) 
+                                : remedy.nameKey}
+                            </div>
+                            <div className="text-xs text-muted-foreground">{t(remedy.descKey)}</div>
                           </div>
                         ))}
                       </div>
@@ -303,8 +336,7 @@ const SymptomsSection = () => {
                 <CardContent className="pt-4 flex gap-3">
                   <AlertCircle className="h-5 w-5 text-warning shrink-0 mt-0.5" />
                   <p className="text-sm text-foreground">
-                    DMT (Disease-Modifying Therapies) lekovi menjaju tok bolesti i smanjuju broj relapsa. 
-                    Ovi lekovi se prepisuju od strane neurologa i zahtevaju redovan monitoring.
+                    {t("symptoms.dmtWarning")}
                   </p>
                 </CardContent>
               </Card>
@@ -314,7 +346,7 @@ const SymptomsSection = () => {
               {dmtMedications.map((category, index) => (
                 <Card key={index}>
                   <CardHeader>
-                    <CardTitle className="text-lg">{category.category}</CardTitle>
+                    <CardTitle className="text-lg">{t(category.categoryKey)}</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     {category.drugs.map((drug, drugIndex) => (
@@ -322,10 +354,10 @@ const SymptomsSection = () => {
                         <div className="flex items-center gap-2 mb-1">
                           <span className="font-medium text-foreground text-sm">{drug.name}</span>
                           <Badge variant={drug.available ? "default" : "secondary"} className="text-xs">
-                            {drug.available ? "Dostupno u Srbiji" : "Nije dostupno"}
+                            {drug.available ? t("symptoms.available") : t("symptoms.notAvailable")}
                           </Badge>
                         </div>
-                        <p className="text-xs text-muted-foreground">{drug.description}</p>
+                        <p className="text-xs text-muted-foreground">{t(drug.descKey)}</p>
                       </div>
                     ))}
                   </CardContent>
