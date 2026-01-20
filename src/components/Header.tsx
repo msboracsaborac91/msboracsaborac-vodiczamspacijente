@@ -3,6 +3,7 @@ import { Menu, X, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import SearchDialog from "@/components/SearchDialog";
 import msLogo from "@/assets/ms-logo.jpg";
 
 const Header = () => {
@@ -42,10 +43,12 @@ const Header = () => {
                 {link.label}
               </a>
             ))}
+            <SearchDialog />
             <LanguageSwitcher />
           </nav>
 
           <div className="flex items-center gap-2 lg:hidden">
+            <SearchDialog />
             <LanguageSwitcher />
             <Button
               variant="ghost"
